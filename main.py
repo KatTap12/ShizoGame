@@ -1,4 +1,4 @@
-# main.py
+﻿# main.py
 import pygame
 import sys
 import random
@@ -28,7 +28,7 @@ class Wall(pygame.sprite.Sprite):
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.mixer.init()
+        # pygame.mixer.init()
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         pygame.display.set_caption("SCHIZO: ПРОТОКОЛ БЕЗУМИЯ")
         self.clock = pygame.time.Clock()
@@ -445,14 +445,16 @@ class Game:
         return True
         
     def handle_events(self):
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                self.running = False
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.running = False
                 
-            # Обработка UI головоломок
+        
             result = self.puzzle_ui.handle_event(event)
             if result == "solved":
                 self.show_message("Головоломка решена!")
+                self.puzzle_ui.active = False
+                self.puzzle_ui.puzzle = None
             elif result == "wrong":
                 self.show_message("Неправильно!")
                 

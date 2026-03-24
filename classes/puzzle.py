@@ -15,16 +15,16 @@ class Puzzle(pygame.sprite.Sprite):
         if puzzle_type == "note":
             self.image.fill((255, 255, 200))
             self.message = value or random.choice([
-                "НЕ СМОТРИ В ЗЕРКАЛО...",
-                "МАМА ЖДЕТ НА ЧЕРДАКЕ",
-                "КОД 1337",
-                "СИНИЕ ТАБЛЕТКИ ОПАСНЫ",
-                "ТЕНЬ БОИТСЯ СВЕТА",
-                "СДВИГ НА 3 БУКВЫ НАЗАД",
-                "ЧСЙУЖ = ПРАВДА",
-                "ТЫ УЖЕ МЁРТВ",
-                "ДЕНИС УМЕР 7 МИНУТ НАЗАД",
-                "ПРОСТИ МЕНЯ, СЫНОК..."
+                "?? ?????? ? ???????...",
+                "???? ???? ?? ???????",
+                "??? 1337",
+                "????? ???????? ??????",
+                "???? ?????? ?????",
+                "????? ?? 3 ????? ?????",
+                "????? = ??????",
+                "?? ??? ?????",
+                "????? ???? 7 ????? ?????",
+                "?????? ????, ?????..."
             ])
         elif puzzle_type == "door":
             self.image.fill(BROWN)
@@ -33,7 +33,7 @@ class Puzzle(pygame.sprite.Sprite):
             pygame.draw.circle(self.image, YELLOW, (16, 20), 3)
         elif puzzle_type == "caesar":
             self.image.fill(GRAY)
-            self.encrypted = value or "ЧСЙУЖ"
+            self.encrypted = value or "?????"
             font = pygame.font.Font(None, 18)
             text = font.render(self.encrypted, True, WHITE)
             self.image.blit(text, (4, 12))
@@ -44,48 +44,49 @@ class Puzzle(pygame.sprite.Sprite):
             pygame.draw.circle(self.image, (128, 0, 128), (16, 16), 5)
             
     def check_solution(self, answer):
-    if self.puzzle_type == "note":
-        self.solved = True
-        return True
-    elif self.puzzle_type == "door":
-        if answer == self.password:
+        if self.puzzle_type == "note":
             self.solved = True
             return True
+        elif self.puzzle_type == "door":
+            if answer == self.password:
+                self.solved = True
+                return True
+            return False
+        elif self.puzzle_type == "caesar":
+            # ??????? ??????? ??? ???????????
+            cipher = {
+                "?": "?",
+                "?": "?", 
+                "?": "?",
+                "?": "?",
+                "?": "?"
+            }
+            decrypted = ""
+            for char in self.encrypted:
+                decrypted += cipher.get(char, char)
+            print(f"???????: {answer}")
+            print(f"????????????: {decrypted}")
+            if answer.upper() == decrypted:
+                self.solved = True
+                return True
+            return False
+        elif self.puzzle_type == "color":
+            if answer.upper() == COLOR_PUZZLE_ANSWER:
+                self.solved = True
+                return True
+            return False
         return False
-    elif self.puzzle_type == "caesar":
-        # ������� ������� ��� �����������
-        cipher = {
-            "�": "�",
-            "�": "�", 
-            "�": "�",
-            "�": "�",
-            "�": "�"
-        }
-        decrypted = ""
-        for char in self.encrypted:
-            decrypted += cipher.get(char, char)
-        print(f"������������: {decrypted}")  # ��� �������
-        if answer.upper() == decrypted:
-            self.solved = True
-            return True
-        return False
-    elif self.puzzle_type == "color":
-        if answer.upper() == COLOR_PUZZLE_ANSWER:
-            self.solved = True
-            return True
-        return False
-    return False
         
     def get_display_text(self):
         if self.puzzle_type == "note":
             return self.message
         elif self.puzzle_type == "door":
-            return "Дверь с кодом"
+            return "????? ? ?????"
         elif self.puzzle_type == "caesar":
-            return f"Шифр: {self.encrypted}"
+            return f"????: {self.encrypted}"
         elif self.puzzle_type == "color":
-            return "Смешай цвета"
-        return "Головоломка"
+            return "?????? ?????"
+        return "???????????"
 
 class PuzzleUI:
     def __init__(self, screen):
@@ -101,9 +102,10 @@ class PuzzleUI:
         self.active = True
         self.puzzle = puzzle
         self.input_text = ""
-        # Если это записка, сразу решаем её
+        # ???? ??? ???????, ????? ?????? ? ?????????
         if puzzle.puzzle_type == "note":
             puzzle.solved = True
+            self.active = False
         
     def handle_event(self, event):
         if not self.active:
@@ -113,6 +115,7 @@ class PuzzleUI:
             if event.key == pygame.K_RETURN:
                 if self.puzzle.check_solution(self.input_text):
                     self.active = False
+                    self.puzzle.solved = True
                     return "solved"
                 else:
                     self.input_text = ""
@@ -123,6 +126,7 @@ class PuzzleUI:
                 
             elif event.key == pygame.K_ESCAPE:
                 self.active = False
+                return "closed"
                 
             else:
                 if len(self.input_text) < 15:
@@ -147,7 +151,7 @@ class PuzzleUI:
         pygame.draw.rect(self.screen, DARK_GRAY, (window_x, window_y, window_width, window_height))
         pygame.draw.rect(self.screen, WHITE, (window_x, window_y, window_width, window_height), 3)
         
-        title = self.font_medium.render(f"ГОЛОВОЛОМКА", True, WHITE)
+        title = self.font_medium.render("???????????", True, WHITE)
         self.screen.blit(title, (window_x + 20, window_y + 20))
         
         y_offset = 80
@@ -159,22 +163,22 @@ class PuzzleUI:
                     text_surf = self.font_small.render(line.strip() + '.', True, WHITE)
                     self.screen.blit(text_surf, (window_x + 50, window_y + y_offset))
                     y_offset += 30
-            close_text = self.font_small.render("НАЖМИ ENTER ДЛЯ ЗАКРЫТИЯ", True, GRAY)
+            close_text = self.font_small.render("????? ENTER ??? ????????", True, GRAY)
             self.screen.blit(close_text, (window_x + 150, window_y + 300))
             
         elif self.puzzle.puzzle_type == "caesar":
-            text1 = self.font_medium.render("ЗАШИФРОВАНО:", True, WHITE)
+            text1 = self.font_medium.render("???????????:", True, WHITE)
             self.screen.blit(text1, (window_x + 50, window_y + y_offset))
             encrypted_surf = self.font_large.render(self.puzzle.encrypted, True, RED)
             self.screen.blit(encrypted_surf, (window_x + 200, window_y + y_offset + 40))
             
             y_offset += 120
-            input_label = self.font_small.render("ВВЕДИ РАСШИФРОВАННОЕ СЛОВО:", True, WHITE)
+            input_label = self.font_small.render("????? ?????????????? ?????:", True, WHITE)
             self.screen.blit(input_label, (window_x + 50, window_y + y_offset))
             self._draw_input_field(window_x, window_y + y_offset + 30)
             
         elif self.puzzle.puzzle_type == "color":
-            text = self.font_medium.render("СМЕШАЙ ЦВЕТА:", True, WHITE)
+            text = self.font_medium.render("?????? ?????:", True, WHITE)
             self.screen.blit(text, (window_x + 50, window_y + y_offset))
             pygame.draw.circle(self.screen, RED, (window_x + 200, window_y + y_offset + 40), 20)
             pygame.draw.circle(self.screen, BLUE, (window_x + 280, window_y + y_offset + 40), 20)
@@ -185,19 +189,19 @@ class PuzzleUI:
             pygame.draw.circle(self.screen, PURPLE, (window_x + 360, window_y + y_offset + 40), 20)
             
             y_offset += 100
-            input_label = self.font_small.render("КАКОЙ ЦВЕТ ПОЛУЧИТСЯ?", True, WHITE)
+            input_label = self.font_small.render("????? ???? ??????????", True, WHITE)
             self.screen.blit(input_label, (window_x + 50, window_y + y_offset))
             self._draw_input_field(window_x, window_y + y_offset + 30)
             
         elif self.puzzle.puzzle_type == "door":
-            text = self.font_medium.render("ДВЕРЬ ЗАКРЫТА НА КОД", True, WHITE)
+            text = self.font_medium.render("????? ??????? ?? ???", True, WHITE)
             self.screen.blit(text, (window_x + 150, window_y + y_offset))
             y_offset += 60
-            code_label = self.font_small.render("ВВЕДИ 4-ЗНАЧНЫЙ КОД:", True, WHITE)
+            code_label = self.font_small.render("????? 4-??????? ???:", True, WHITE)
             self.screen.blit(code_label, (window_x + 50, window_y + y_offset))
             self._draw_input_field(window_x, window_y + y_offset + 30)
             
-        help_text = self.font_small.render("ENTER - ПРОВЕРИТЬ | ESC - ВЫЙТИ", True, GRAY)
+        help_text = self.font_small.render("ENTER - ????????? | ESC - ?????", True, GRAY)
         self.screen.blit(help_text, (window_x + 150, window_y + 350))
         
     def _draw_input_field(self, x, y):
